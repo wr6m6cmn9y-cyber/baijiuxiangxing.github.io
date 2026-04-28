@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白酒香型适配人群测试</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#230b05,#7b2416,#2b0905);
+  color:#fff;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.app{
+  width:100%;
+  max-width:860px;
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(255,224,160,.35);
+  border-radius:26px;
+  padding:24px;
+  box-shadow:0 20px 70px rgba(0,0,0,.35);
+}
+.badge{
+  display:inline-block;
+  border:1px solid rgba(255,224,160,.42);
+  border-radius:999px;
+  padding:7px 12px;
+  color:#ffe2a3;
+  margin-bottom:12px;
+}
+h1{font-size:42px;line-height:1.1;margin:0 0 12px}
+.sub{line-height:1.8;color:#f8e9d2;max-width:700px}
+.card{
+  background:#fffaf0;
+  color:#2b1b12;
+  border-radius:22px;
+  padding:24px;
+  margin-top:18px;
+}
+.hidden{display:none!important}
+.progress{
+  height:9px;
+  background:#eadcc8;
+  border-radius:99px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#9d2818,#f3c36b);
+  transition:width .2s;
+}
+.meta{color:#8a6952;margin-bottom:8px}
+.q{font-size:25px;font-weight:800;line-height:1.35;margin-bottom:18px}
+.opt{
+  display:block;
+  width:100%;
+  text-align:left;
+  border:1px solid #e2c9a8;
+  background:#fff;
+  border-radius:16px;
+  padding:15px 16px;
+  margin:10px 0;
+  color:#2b1b12;
+  font-size:16px;
+  line-height:1.5;
+  cursor:pointer;
+}
+.opt:hover{border-color:#9d2818}
+.opt.selected{
+  background:#fff0d0;
+  border-color:#9d2818;
+  box-shadow:inset 0 0 0 1px #9d2818;
+}
+.actions{
+  display:flex;
+  gap:12px;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+button{
+  border:0;
+  border-radius:999px;
+  padding:13px 22px;
+  font-weight:800;
+  cursor:pointer;
+  font-size:15px;
+}
+.primary{background:linear-gradient(90deg,#f0b85e,#ffe3a5);color:#32140b}
+.secondary{background:#eadcc8;color:#513426}
+button:disabled{opacity:.45;cursor:not-allowed}
+.result-title{font-size:36px;color:#7d1e12;margin:0 0 12px}
+.desc{line-height:1.9;color:#4c392e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.info{background:#fff4de;border:1px solid #ead1aa;border-radius:16px;padding:14px}
+.k{font-size:13px;color:#8a6952;font-weight:800;margin-bottom:6px}
+.v{line-height:1.7}
+.rank{background:#fff7e8;border:1px solid #ead1aa;border-radius:16px;padding:14px;margin-top:12px}
+.row{display:grid;grid-template-columns:92px 1fr 32px;gap:8px;align-items:center;margin:8px 0}
+.bg{height:10px;background:#eadcc8;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#9d2818,#f3c36b)}
+.notice{
+  font-size:13px;
+  line-height:1.7;
+  color:#7a665a;
+  background:#f3e7d5;
+  border-radius:14px;
+  padding:13px;
+  margin-top:16px;
+}
+.debug{
+  margin-top:14px;
+  color:#ffdca0;
+  font-size:13px;
+  line-height:1.7;
+}
+@media(max-width:650px){
+  h1{font-size:31px}
+  .app{padding:16px}
+  .card{padding:18px}
+  .grid{grid-template-columns:1fr}
+  .row{grid-template-columns:80px 1fr 28px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="intro">
+    <div class="badge">白酒香型人格测试</div>
+    <h1>测测你适合哪种白酒香型</h1>
+    <p class="sub">回答 8 道题，系统会根据你的入口偏好、香气接受度、饮酒经验和饮用场景，推荐更适合你的白酒香型。</p>
+    <button id="start" class="primary" type="button">开始测试</button>
+    <noscript>
+      <div class="debug">当前环境禁用了 JavaScript，所以测试按钮无法运行。请下载 HTML 文件后，用 Chrome / Edge / Safari 打开。</div>
+    </noscript>
+    <div id="debug" class="debug">页面脚本加载中……如果这行文字一直不变，说明当前预览环境禁用了 JavaScript。</div>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div id="meta" class="meta"></div>
+    <div id="q" class="q"></div>
+    <div id="opts"></div>
+    <div class="actions">
+      <button id="prev" class="secondary" type="button">上一题</button>
+      <button id="next" class="primary" type="button" disabled>下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2 id="rTitle" class="result-title"></h2>
+    <p id="rDesc" class="desc"></p>
+    <div class="grid">
+      <div class="info"><div class="k">适配人群</div><div id="rPeople" class="v"></div></div>
+      <div class="info"><div class="k">代表品牌方向</div><div id="rBrands" class="v"></div></div>
+      <div class="info"><div class="k">适合场景</div><div id="rScene" class="v"></div></div>
+      <div class="info"><div class="k">避坑提醒</div><div id="rAvoid" class="v"></div></div>
+    </div>
+    <div class="rank"><b>香型匹配排行</b><div id="rank"></div></div>
+    <div class="actions">
+      <button id="share" class="primary" type="button">复制分享文案</button>
+      <button id="restart" class="secondary" type="button">重新测试</button>
+    </div>
+    <div class="notice">本测试仅供风味偏好参考。未成年人请勿饮酒；饮酒请适量，酒后不要驾驶。</div>
+  </section>
+</main>
+
+<script>
+var questions = [
+  {text:"你对白酒的第一要求是什么？",options:[
+    ["入口顺、不要太刺激",{nong:2,qing:3,mi:3,feng:1}],
+    ["香气要明显，喝起来有满足感",{nong:4,jian:2,fuyu:2}],
+    ["层次复杂，越喝越有回味",{jiang:4,jian:2,zhima:2,dong:1}],
+    ["干净利落，爽净不拖泥带水",{qing:4,laobaigan:3,mi:1}]
+  ]},
+  {text:"你能接受酱香、焦糊香、酸陈感吗？",options:[
+    ["不太能，怕重口",{qing:3,mi:3,nong:2}],
+    ["可以有一点，但不能太强",{jian:3,fuyu:3,feng:2,nong:1}],
+    ["很喜欢，越有陈味越好",{jiang:5,zhima:3,jian:2}],
+    ["喜欢特殊风味，药香/芝麻香也能接受",{dong:4,zhima:4,texiang:2}]
+  ]},
+  {text:"你更喜欢哪种香气联想？",options:[
+    ["粮香、窖香、甜香、熟果香",{nong:5,fuyu:1}],
+    ["花果香、苹果香、清爽酒香",{qing:5,laobaigan:1,feng:1}],
+    ["酱香、焦香、糊香、陈香",{jiang:5,zhima:2,jian:1}],
+    ["蜜香、米香、豉香、淡雅香",{mi:4,chixiang:3,feng:1}]
+  ]},
+  {text:"你的饮酒经验更接近哪一种？",options:[
+    ["新手，平时喝得少",{qing:3,mi:3,nong:2}],
+    ["普通消费者，聚餐会喝",{nong:3,qing:2,jian:1}],
+    ["老酒友，愿意细品风格差异",{jiang:4,jian:3,fuyu:2,zhima:2}],
+    ["猎奇型，想试小众香型",{dong:4,zhima:3,texiang:3,chixiang:2,feng:2}]
+  ]},
+  {text:"你最常见的饮用场景是？",options:[
+    ["商务宴请、正式场合",{jiang:3,nong:3,jian:1}],
+    ["朋友聚餐、家宴",{nong:4,qing:2,fuyu:1}],
+    ["自己小酌、轻松口粮",{qing:4,laobaigan:2,mi:2}],
+    ["品鉴会、版本对比、收藏交流",{jiang:4,jian:3,zhima:2,dong:1}]
+  ]},
+  {text:"你对尾味的偏好是？",options:[
+    ["越干净越好，不想有负担",{qing:4,mi:2,laobaigan:3}],
+    ["绵甜、甘爽、尾净味长",{nong:5,feng:1}],
+    ["回味悠长，空杯留香",{jiang:5,jian:2,zhima:1}],
+    ["余味有个性，有点苦/药/焦也可以",{dong:3,zhima:3,texiang:2}]
+  ]},
+  {text:"如果给你推荐一瓶酒，你最在意什么？",options:[
+    ["大众接受度高，别出错",{nong:4,qing:2}],
+    ["好入口，价格友好",{qing:3,mi:3,laobaigan:2}],
+    ["有面子，有品牌认知",{jiang:3,nong:3}],
+    ["有特色，能喝出差异",{jian:3,fuyu:3,feng:2,zhima:2,dong:1}]
+  ]},
+  {text:"下面哪句话最像你？",options:[
+    ["我怕辣、怕冲、怕杂味",{qing:3,mi:3,nong:1}],
+    ["我喜欢绵甜、醇厚、香气足",{nong:5,fuyu:1}],
+    ["我喜欢酸陈、焦糊、复杂变化",{jiang:5,jian:2,zhima:2}],
+    ["我喜欢有地域个性的小众白酒",{feng:3,dong:3,texiang:3,chixiang:2,laobaigan:1}]
+  ]}
+];
+
+var results = {
+  nong:{name:"浓香型",desc:"你适合浓香型白酒：窖香、粮香和绵甜感更明显，大众接受度高，适合家宴、朋友聚餐和正式宴席。",people:"喜欢绵甜甘爽、香气明显、聚餐宴请不想出错的人。",brands:"泸州老窖、五粮液、洋河、剑南春、古井贡等。",scene:"家宴、商务宴请、婚宴、朋友局。",avoid:"别只看包装和扫码价；怕冲的人优先选柔和型。"},
+  qing:{name:"清香型",desc:"你适合清香型白酒：清爽、干净、利落，花果香和清雅酒香更突出，适合新手和口粮用户。",people:"新手、口粮党、喜欢干净爽净的人。",brands:"山西汾酒、宝丰、黄鹤楼、二锅头等。",scene:"日常小酌、北方饭局、烧烤、轻量聚餐。",avoid:"高度清香仍可能有辣感；别把清淡误解成没风味。"},
+  jiang:{name:"酱香型",desc:"你适合酱香型白酒：酱香、焦香、糊香、酸陈感明显，酒体醇厚，回味较长。",people:"老酒友、酸陈偏好者、喜欢复杂层次和空杯留香的人。",brands:"贵州茅台、郎酒、习酒、珍酒、国台、金沙等。",scene:"商务宴请、品鉴会、老酒友聚会。",avoid:"新手不要一上来追求重酱；预算敏感时警惕故事酒和镇酒。"},
+  jian:{name:"兼香型",desc:"你适合兼香型白酒：在浓香与酱香之间取得平衡，有复合感，也保留绵甜和协调。",people:"想从浓香过渡到酱香、喜欢一酒多香的人。",brands:"白云边、口子窖、玉泉酒等。",scene:"朋友品鉴、家宴、地域特色宴请。",avoid:"兼香分酱中带浓和浓中带酱，购买前要确认偏哪边。"},
+  feng:{name:"凤香型",desc:"你适合凤香型白酒：醇香秀雅、干润挺爽，有苹果香、苦杏仁感和酒海气息。",people:"喜欢挺爽、回甜、地域风格明显的人。",brands:"陕西西凤酒。",scene:"西北菜、朋友聚饮、特色体验。",avoid:"凤香与清香、浓香都有相似处，别只按清淡/浓郁判断。"},
+  fuyu:{name:"馥郁香型",desc:"你适合馥郁香型白酒：兼具浓、清、酱的影子，香味馥郁、绵柔甘洌。",people:"喜欢复合香、愿意尝新、但希望入口柔和的人。",brands:"湖南酒鬼酒。",scene:"小众品鉴、朋友局、地方风味搭配。",avoid:"不要用单一浓香或酱香标准评价它，重点看协调。"},
+  zhima:{name:"芝麻香型",desc:"你适合芝麻香型白酒：有清炒芝麻、焦香和轻微酱香，辨识度高。",people:"喜欢焦香、芝麻香、复杂但不完全等同酱香的人。",brands:"山东景芝等。",scene:"品鉴会、地方特色局、老酒友交流。",avoid:"新手可能会觉得有焦苦感，建议先小杯尝试。"},
+  dong:{name:"董香/药香型",desc:"你适合董香/药香型白酒：药香、百草香、酸味和复合香明显，风格独特。",people:"猎奇型酒友、老酒友、喜欢药香和特殊风味的人。",brands:"贵州董酒。",scene:"小众品鉴、老酒友局、风味教学。",avoid:"不建议作为大众宴请第一选择，接受度两极分化。"},
+  texiang:{name:"特香型",desc:"你适合特香型白酒：带有清、浓、酱多种影子，香气幽雅，口感柔绵。",people:"喜欢柔和、有特色、愿意尝试地方香型的人。",brands:"江西四特酒。",scene:"地方菜搭配、朋友尝鲜、轻品鉴。",avoid:"不要用单一浓香或清香预期去买。"},
+  mi:{name:"米香型",desc:"你适合米香型白酒：蜜香清雅、入口绵柔、落口爽净，整体轻盈。",people:"新手、南方口味、喜欢轻柔米香的人。",brands:"桂林三花酒、全州湘山酒等。",scene:"家常饭、轻松小酌、地方特色体验。",avoid:"追求强香和长尾的人可能觉得不够过瘾。"},
+  chixiang:{name:"豉香型",desc:"你适合豉香型白酒：酒度相对低，豉香和脂香独特，入口醇和。",people:"喜欢低度、柔和、地域特色明显的人。",brands:"广东玉冰烧、九江双蒸等。",scene:"粤菜、海鲜、地方特色小酌。",avoid:"豉香有独特油脂陈香，不一定适合所有人。"},
+  laobaigan:{name:"老白干香型",desc:"你适合老白干香型白酒：醇香清雅、酒体挺拔、回味悠长。",people:"喜欢干净、挺拔、有酒劲但不想重酱重浓的人。",brands:"河北衡水老白干。",scene:"北方饭局、日常口粮、重口菜搭配。",avoid:"部分产品酒精感较强，怕辣的新手谨慎选择。"}
+};
+
+var order = ["nong","qing","jiang","jian","feng","fuyu","zhima","dong","texiang","mi","chixiang","laobaigan"];
+var current = 0;
+var answers = [];
+var finalKey = "";
+
+function byId(id){ return document.getElementById(id); }
+function hide(id){ byId(id).classList.add("hidden"); }
+function show(id){ byId(id).classList.remove("hidden"); }
+
+function startQuiz(){
+  hide("intro");
+  show("quiz");
+  hide("result");
+  current = 0;
+  answers = [];
+  renderQuestion();
+}
+
+function renderQuestion(){
+  var question = questions[current];
+  byId("bar").style.width = ((current + 1) / questions.length * 100) + "%";
+  byId("meta").textContent = "第 " + (current + 1) + " 题 / 共 " + questions.length + " 题";
+  byId("q").textContent = question.text;
+  var opts = byId("opts");
+  opts.innerHTML = "";
+
+  for(var i=0;i<question.options.length;i++){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt" + (answers[current] === i ? " selected" : "");
+    btn.textContent = question.options[i][0];
+
+    btn.addEventListener("click", (function(index){
+      return function(){
+        answers[current] = index;
+        renderQuestion();
+      };
+    })(i));
+
+    opts.appendChild(btn);
+  }
+
+  byId("prev").disabled = current === 0;
+  byId("next").disabled = answers[current] === undefined;
+  byId("next").textContent = current === questions.length - 1 ? "查看结果" : "下一题";
+}
+
+function prevQuestion(){
+  if(current > 0){
+    current--;
+    renderQuestion();
+  }
+}
+
+function nextQuestion(){
+  if(answers[current] === undefined) return;
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function calculate(){
+  var scores = {};
+  for(var i=0;i<order.length;i++) scores[order[i]] = 0;
+
+  for(var q=0;q<answers.length;q++){
+    var add = questions[q].options[answers[q]][1];
+    for(var k in add){
+      scores[k] += add[k];
+    }
+  }
+  return scores;
+}
+
+function showResult(){
+  var scores = calculate();
+  var sorted = order.slice().sort(function(a,b){ return scores[b] - scores[a]; });
+  finalKey = sorted[0];
+  var r = results[finalKey];
+
+  hide("quiz");
+  show("result");
+
+  byId("rTitle").textContent = r.name;
+  byId("rDesc").textContent = r.desc;
+  byId("rPeople").textContent = r.people;
+  byId("rBrands").textContent = r.brands;
+  byId("rScene").textContent = r.scene;
+  byId("rAvoid").textContent = r.avoid;
+
+  var max = 1;
+  for(var i=0;i<sorted.length;i++){
+    if(scores[sorted[i]] > max) max = scores[sorted[i]];
+  }
+
+  var rank = byId("rank");
+  rank.innerHTML = "";
+  for(var j=0;j<6;j++){
+    var key = sorted[j];
+    var row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML =
+      "<div>" + results[key].name + "</div>" +
+      "<div class='bg'><div class='fill' style='width:" + Math.round(scores[key] / max * 100) + "%'></div></div>" +
+      "<div>" + scores[key] + "</div>";
+    rank.appendChild(row);
+  }
+}
+
+function restart(){
+  hide("result");
+  show("intro");
+}
+
+function share(){
+  var name = finalKey ? results[finalKey].name : "我的白酒香型";
+  var text = "我测出来适合喝：" + name + "。来测测你适合哪种白酒香型！";
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text + " " + window.location.href).then(function(){
+      alert("分享文案已复制");
+    }, function(){
+      alert(text);
+    });
+  }else{
+    alert(text);
+  }
+}
+
+byId("debug").textContent = "脚本已加载，可以点击“开始测试”。";
+byId("start").addEventListener("click", startQuiz);
+byId("prev").addEventListener("click", prevQuestion);
+byId("next").addEventListener("click", nextQuestion);
+byId("restart").addEventListener("click", restart);
+byId("share").addEventListener("click", share);
+</script>
+</body>
+</html>
